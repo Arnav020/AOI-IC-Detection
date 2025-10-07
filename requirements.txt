@@ -1,0 +1,10 @@
+opencv-python
+pytesseract
+easyocr
+numpy
+imutils
+pymupdf 
+pandas 
+fuzzywuzzy 
+python-Levenshtein 
+tqdm

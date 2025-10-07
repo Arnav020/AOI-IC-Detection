@@ -1,0 +1,42 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+
+# --- Virtual environments ---
+venv/
+.env/
+.venv/
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- Outputs & results ---
+outputs/
+runs/
+results/
+*.json
+
+# --- Model weights ---
+models/*.pt
+models/*.pth
+
+# --- Datasets (large/raw data) ---
+datasets/images/train/
+datasets/images/val/
+datasets/labels/
+
+# --- Temporary or generated files ---
+*.tmp
+*.bak
+
+# --- IDE / Editor files ---
+.vscode/
+.idea/
+
+# --- Cache directories ---
+__pycache__/
+.ipynb_checkpoints/
