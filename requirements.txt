@@ -8,3 +8,4 @@ pandas
 fuzzywuzzy 
 python-Levenshtein 
 tqdm
+ultralytics
