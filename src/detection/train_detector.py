@@ -16,12 +16,12 @@ def train_yolo_detector():
         batch=8,
         name="ic_detector",
         project="runs/detect",
-        device=0  # set to 'cpu' if no GPU
+        device="cpu"  # set to 'cpu' if no GPU
     )
 
     # Save best weights to models/
     os.makedirs("models", exist_ok=True)
-    best_model_path = results.best
+    best_model_path = os.path.join("runs", "detect", "ic_detector", "weights", "best.pt")
     os.system(f"cp {best_model_path} models/detector_best.pt")
     print("✅ Training complete. Best model saved to models/detector_best.pt")
 
