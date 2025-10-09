@@ -1,6 +1,6 @@
 import os
 import json
-from verifier_utils import load_json, build_oem_index, get_best_match, save_json
+from .verifier_utils import load_json, build_oem_index, get_best_match, save_json
 
 OEM_RAW = "outputs/oem_markings.json"
 OEM_CLEAN = "outputs/oem_markings_clean.json"
@@ -8,9 +8,8 @@ OCR_PATH = "outputs/ocr_results.json"
 OUT_PATH = "outputs/verification_results.json"
 
 # thresholds
-GENUINE_THRESH = 75    # >= -> GENUINE
-SUSPECT_THRESH = 60    # 60-74 -> SUSPECT
-# < 60 -> FAKE / UNKNOWN
+GENUINE_THRESH = 70    
+SUSPECT_THRESH = 55    
 
 def verify_markings(oem_raw_path=OEM_RAW, ocr_path=OCR_PATH):
     # Load or build cleaned OEM index

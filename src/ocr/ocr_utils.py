@@ -1,23 +1,11 @@
 import cv2
 import numpy as np
-import re
 
-def preprocess_ic_image(image_path, scale_factor=2):
+def preprocess_ic_image(image_path):
     """
     Preprocess the IC marking image to make text more OCR-friendly.
-    - Converts to grayscale
-    - Denoises
-    - Applies adaptive threshold
-    - Morphology closing
-    - Optional upscaling for small text
     """
     img = cv2.imread(image_path)
-    if img is None:
-        raise FileNotFoundError(f"Image not found: {image_path}")
-
-    # Resize to improve OCR on small markings
-    img = cv2.resize(img, None, fx=scale_factor, fy=scale_factor, interpolation=cv2.INTER_CUBIC)
-
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
     # Remove noise
@@ -38,14 +26,8 @@ def preprocess_ic_image(image_path, scale_factor=2):
 def clean_ocr_text(text):
     """
     Clean OCR output text for comparison.
-    - Keep only letters, digits, hyphens
-    - Uppercase
-    - Replace multiple hyphens with single
     """
-    if not text:
-        return ""
-    text = text.upper().strip()
+    text = text.upper()
+    text = text.strip()
     text = ''.join(c for c in text if c.isalnum() or c == '-')
-    # normalize multiple hyphens
-    text = re.sub(r'-+', '-', text)
     return text

@@ -3,18 +3,19 @@ import re
 import json
 from PyPDF2 import PdfReader
 
-def extract_text_from_pdf(pdf_path):
-    """Extract all text from a PDF file."""
+def extract_text_from_pdf(pdf_path, max_pages=5):
+    """Extract text from the first `max_pages` of a PDF for efficiency."""
     reader = PdfReader(pdf_path)
     text = ""
-    for page in reader.pages:
-        text += page.extract_text() or ""
+    num_pages = min(len(reader.pages), max_pages)
+    for i in range(num_pages):
+        page_text = reader.pages[i].extract_text()
+        if page_text:
+            text += page_text + "\n"
     return text
 
 def looks_like_part_number(token: str) -> bool:
-    """
-    Decide if a token looks like a real IC part number, not internal register names.
-    """
+    """Decide if a token looks like a real IC part number, not internal register names."""
     token = token.upper()
 
     # Reject common register/bit names
@@ -38,12 +39,13 @@ def looks_like_part_number(token: str) -> bool:
 def extract_possible_markings(text):
     """
     Extract probable IC part markings / package codes from datasheet text.
+    Stricter filtering to reduce noise from IC family mentions.
     """
     text = text.upper()
     
     # Regex patterns for IC markings
     patterns = [
-        r'\b[A-Z]{2,}[0-9]{1,}[A-Z0-9\-]*\b',  # general letter+digit combos
+        r'\b[A-Z]{2,}[0-9]{2,}[A-Z0-9\-]*\b',  # stricter general letter+digit combos
         r'ATMEGA[0-9A-Z\-]+',
         r'NE555[A-Z\-]*',
         r'LM[0-9A-Z\-]+',
@@ -59,7 +61,8 @@ def extract_possible_markings(text):
     blacklist = {
         "PAGE","TABLE","PIN","TOP","VIEW","DATASHEET","RESET","ORG",
         "CODE","REVISED","JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
-        "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"
+        "JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER",
+        "MAXIMUM","MINIMUM","TYPICAL","VALUE","TEMPERATURE"
     }
 
     filtered = [m for m in matches if m not in blacklist and looks_like_part_number(m)]
@@ -69,7 +72,8 @@ def extract_possible_markings(text):
     for m in filtered:
         freq[m] = freq.get(m, 0) + 1
 
-    top_markings = sorted(freq.items(), key=lambda x: x[1], reverse=True)[:10]
+    # Prioritize markings that appear early and frequently
+    top_markings = sorted(freq.items(), key=lambda x: (-x[1], len(x[0])))[:15]
     return [m[0] for m in top_markings]
 
 def parse_all_datasheets(folder="datasheets"):
